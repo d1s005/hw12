@@ -1,0 +1,129 @@
+program.cs
+  using System;
+
+namespace SystemProgrammingP47
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            new ProcessDemo().Run();
+        }
+    }
+}
+ProcessDemo.cs
+  using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+
+namespace SystemProgrammingP47
+{
+    internal class ProcessDemo
+    {
+        private Process notepadProcess;
+
+        public void Run()
+        {
+            ConsoleKeyInfo key;
+
+            do
+            {
+                Console.WriteLine();
+                Console.WriteLine("1 - Show processes");
+                Console.WriteLine("2 - Start notepad");
+                Console.WriteLine("3 - Close notepad");
+                Console.WriteLine("4 - Open site");
+                Console.WriteLine("5 - Save processes to file");
+                Console.WriteLine("0 - Exit");
+
+                key = Console.ReadKey();
+                Console.WriteLine();
+
+                if (key.KeyChar == '1') ShowProcesses();
+                else if (key.KeyChar == '2') StartNotepad();
+                else if (key.KeyChar == '3') CloseNotepad();
+                else if (key.KeyChar == '4') OpenSite();
+                else if (key.KeyChar == '5') SaveProcesses();
+
+            } while (key.KeyChar != '0');
+        }
+
+        private void OpenSite()
+        {
+            Process.Start(new ProcessStartInfo("https://itstep.org")
+            {
+                UseShellExecute = true
+            });
+        }
+
+        private void StartNotepad()
+        {
+            if (notepadProcess == null || notepadProcess.HasExited)
+            {
+                notepadProcess = Process.Start("notepad.exe");
+            }
+        }
+
+        private void CloseNotepad()
+        {
+            if (notepadProcess != null && !notepadProcess.HasExited)
+            {
+                notepadProcess.Kill();
+            }
+        }
+
+        private void ShowProcesses()
+        {
+            Process[] processes = Process.GetProcesses();
+            Dictionary<string, int> dict = new Dictionary<string, int>();
+
+            foreach (Process p in processes)
+            {
+                string name = p.ProcessName;
+
+                if (dict.ContainsKey(name))
+                    dict[name]++;
+                else
+                    dict[name] = 1;
+            }
+
+            foreach (var item in dict.OrderByDescending(x => x.Value))
+            {
+                Console.WriteLine(item.Key + " " + item.Value);
+            }
+        }
+
+        private void SaveProcesses()
+        {
+            Process[] processes = Process.GetProcesses();
+            Dictionary<string, int> dict = new Dictionary<string, int>();
+
+            foreach (Process p in processes)
+            {
+                string name = p.ProcessName;
+
+                if (dict.ContainsKey(name))
+                    dict[name]++;
+                else
+                    dict[name] = 1;
+            }
+
+            string fileName = "process_" + DateTime.Now.Ticks + ".txt";
+
+            using (StreamWriter writer = new StreamWriter(fileName))
+            {
+                foreach (var item in dict.OrderByDescending(x => x.Value))
+                {
+                    writer.WriteLine(item.Key + " " + item.Value);
+                }
+            }
+
+            Process.Start(new ProcessStartInfo(fileName)
+            {
+                UseShellExecute = true
+            });
+        }
+    }
+}
